@@ -22,14 +22,17 @@ Phase 0 — Foundation is complete.
 - Added a local PostgreSQL 18 Docker Compose service with persistent storage and healthcheck.
 - Applied and verified `0001_foundation.sql`; a second migration run was idempotent.
 - Product-owner Phase 0 manual acceptance passed.
+- Added `0002_metric_registry.sql` with versioned metric-definition constraints and mock fixture rows.
+- Added a deterministic in-memory Metric Registry with platform filtering, versioned lookup and duplicate detection.
+- Added null-safe metric observation handling and focused registry tests.
 
 ## In progress
 
-- Begin the smallest Phase 1 vertical slice: Metric Registry foundation.
+- Continue Phase 1 with the next small registry/data foundation slice; no real platform integration has started.
 
 ## Blockers
 
-- None for starting Phase 1 Slice 1.
+- None.
 
 ## Phase 0 acceptance
 
@@ -52,6 +55,19 @@ Phase 0 — Foundation is complete.
 - [x] product-owner manual acceptance PASS.
 - [x] local environment and generated build artifacts are Git-ignored.
 
+## Phase 1 Slice 1 acceptance
+
+- [x] `0001_foundation.sql` unchanged.
+- [x] `0002_metric_registry.sql` applied successfully.
+- [x] migration rerun is idempotent.
+- [x] metric definition tuple uniqueness enforced in SQL and TypeScript.
+- [x] mock fixtures cover YouTube, Facebook and TikTok without API capability claims.
+- [x] platform filtering and versioned lookup implemented.
+- [x] unavailable and permission-denied observations remain `null`, distinct from zero.
+- [x] timezone and caveat metadata preserved.
+- [x] format, lint, typecheck, 10/10 unit tests and production build PASS.
+- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
 ## Latest tests
 
 - PASS: `npm run format:check`.
@@ -66,8 +82,13 @@ Phase 0 — Foundation is complete.
 - PASS: schema verification found `schema_migrations` and `workspaces`.
 - PASS: product-owner manual acceptance for redirect, credential rejection/acceptance, session persistence, health response and foundation UI.
 - PASS: clean/incognito browser showed no hydration warning; the earlier warning was browser-extension noise.
+- PASS: `0002_metric_registry.sql` first run; idempotent second run applied nothing.
+- PASS: database contains three rows explicitly sourced as `mock_fixture`.
+- PASS: Phase 1 registry tests — 3 files, 10 tests total.
+- PASS: Phase 1 format, lint, typecheck and production build.
+- Not run for Phase 1: E2E, because this slice changes no route, UI, proxy or E2E configuration; the Phase 0 baseline E2E passed 2/2 immediately before its commit.
 - Note: Vitest still reports its known CommonJS/ESM config-loader warning; tests pass and module architecture was intentionally unchanged.
 
 ## Next smallest step
 
-Implement Phase 1 Slice 1: a deterministic Metric Registry schema, small mock fixture, registry lookup/filter module and focused tests. Do not begin OAuth or real platform integrations.
+Add a server-only database loader for `metric_definitions` plus a focused integration test against local PostgreSQL. Do not begin OAuth or claim real platform capabilities.

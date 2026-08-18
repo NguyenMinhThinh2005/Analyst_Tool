@@ -1,6 +1,6 @@
 # API Capability Matrix
 
-Status: Phase 0 skeleton. Capability claims must be verified against official docs and a real app/account before implementation.
+Status: Phase 1 foundation. Capability claims remain unverified and must be checked against official docs and a real app/account before platform implementation. Metric Registry mock fixtures do not change this matrix.
 
 | Platform      | Connection           | Content metadata     | Analytics metrics    | MVP status  |
 | ------------- | -------------------- | -------------------- | -------------------- | ----------- |
