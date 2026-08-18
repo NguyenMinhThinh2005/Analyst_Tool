@@ -45,4 +45,10 @@ These statuses are fixture scenarios only. They do not claim that an official en
 - `not_available` and `permission_denied` observations resolve to `null`, never `0`.
 - Timezone behavior and caveats remain definition metadata and are not inferred by AI.
 
+## Server-side loading
+
+Persisted definitions can be loaded directly from PostgreSQL through the server-only metric definition loader. The loader selects explicit columns, uses parameterized platform/key/version filters, maps database rows into the existing domain contract and returns definitions in deterministic platform/key/version order.
+
+PostgreSQL is the source for persisted definitions. The TypeScript fixture remains a mock/test/bootstrap representation of the same initial contract; it is not evidence of a real platform API capability. No metric API route, UI or platform integration exists yet.
+
 No metric may be invented to fill a platform capability gap.

@@ -25,10 +25,12 @@ Phase 0 — Foundation is complete.
 - Added `0002_metric_registry.sql` with versioned metric-definition constraints and mock fixture rows.
 - Added a deterministic in-memory Metric Registry with platform filtering, versioned lookup and duplicate detection.
 - Added null-safe metric observation handling and focused registry tests.
+- Added a server-only PostgreSQL loader for persisted metric definitions with parameterized filtering and lookup.
+- Added a focused read-only PostgreSQL integration suite for loader ordering, filtering, lookup and metadata semantics.
 
 ## In progress
 
-- Continue Phase 1 with the next small registry/data foundation slice; no real platform integration has started.
+- Continue Phase 1 with the next small registry/data foundation slice; no route, UI or real platform integration has started.
 
 ## Blockers
 
@@ -68,6 +70,17 @@ Phase 0 — Foundation is complete.
 - [x] format, lint, typecheck, 10/10 unit tests and production build PASS.
 - [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
 
+## Phase 1 Slice 2 acceptance
+
+- [x] server-only boundary protects the PostgreSQL loader.
+- [x] explicit-column queries use parameterized filters and deterministic ordering.
+- [x] list, platform filter and versioned lookup map to existing domain definitions.
+- [x] empty lookup returns `null`; availability, caveat, timezone, source and version remain unchanged.
+- [x] unit tests remain database-independent (10/10 PASS).
+- [x] PostgreSQL integration tests read real migrated fixtures (4/4 PASS).
+- [x] no migration, route, UI, cache, ORM or external API added.
+- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
 ## Latest tests
 
 - PASS: `npm run format:check`.
@@ -87,8 +100,11 @@ Phase 0 — Foundation is complete.
 - PASS: Phase 1 registry tests — 3 files, 10 tests total.
 - PASS: Phase 1 format, lint, typecheck and production build.
 - Not run for Phase 1: E2E, because this slice changes no route, UI, proxy or E2E configuration; the Phase 0 baseline E2E passed 2/2 immediately before its commit.
+- PASS: Phase 1 Slice 2 PostgreSQL integration tests — 1 file, 4 tests.
+- PASS: Slice 2 format, lint, typecheck, 10/10 unit tests and production build.
+- Not run for Slice 2: E2E, because the loader is server-only library code and no route, UI, proxy or runtime entry point changed.
 - Note: Vitest still reports its known CommonJS/ESM config-loader warning; tests pass and module architecture was intentionally unchanged.
 
 ## Next smallest step
 
-Add a server-only database loader for `metric_definitions` plus a focused integration test against local PostgreSQL. Do not begin OAuth or claim real platform capabilities.
+Add a small server-side Metric Registry service that composes the PostgreSQL loader with the deterministic registry API. Do not add a route/UI or begin OAuth.
