@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# production
+build/
+dist/
+
+# test output
+coverage/
+playwright-report/
+test-results/
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+
+# OS/editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# logs
+*.log
+npm-debug.log*
+*.tsbuildinfo

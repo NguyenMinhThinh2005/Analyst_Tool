@@ -1,0 +1,58 @@
+# Manual Test Log
+
+## 2026-08-18 — Phase 0 Foundation
+
+- Status: **PASS**
+- Build/commit: No commit yet
+- Automated prerequisites: PostgreSQL healthy, migration and code gates PASS
+- Result: Product-owner manual acceptance PASS
+
+### Verified results
+
+- Login redirect without a session: PASS
+- Wrong credentials rejected: PASS
+- Valid credentials accepted: PASS
+- Session persistence after refresh: PASS
+- Health endpoint response: PASS
+- Foundation UI content: PASS
+- Runtime errors: None
+- Hydration warning previously observed: browser-extension noise; it disappeared in a clean/incognito browser and is not an application defect. No hydration-warning suppression was added.
+
+### Checklist
+
+#### MANUAL TEST — Phase 0 Foundation
+
+Mục tiêu: Xác nhận app foundation chạy thật với auth local + PostgreSQL migration.
+
+Điều kiện trước:
+
+- PostgreSQL container healthy.
+- Migration PASS.
+- `npm run dev` đang chạy.
+- Local env đã cấu hình.
+
+1. Mở <http://localhost:3000>.
+2. Xác nhận bị chuyển tới trang login nếu chưa có session.
+3. Nhập local admin username/password từ `.env.local`. Không paste password vào chat.
+4. Thử sai credentials một lần và xác nhận không login được, sau đó login bằng credentials đúng.
+5. Xác nhận trang hiển thị:
+   - `Channel Profit Analyst`
+   - `Phase 0 · Foundation`
+6. Mở <http://localhost:3000/api/health>.
+7. Xác nhận JSON tối thiểu:
+   - `status = "ok"`
+   - `service = "channel-profit-analyst"`
+   - `phase = 0`
+8. Refresh trang.
+9. Xác nhận session vẫn hoạt động.
+
+Kết quả mong đợi:
+
+- Login hoạt động.
+- Wrong credentials không login được.
+- Session cookie hoạt động.
+- Foundation page load.
+- Health endpoint OK.
+- Không có runtime error rõ ràng.
+
+Product-owner response: PASS with no failed step or application runtime error.
