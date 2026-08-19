@@ -38,15 +38,22 @@ Phase 0 — Foundation is complete.
 - Added 18/18 PostgreSQL integration tests for Slice 4.
 - Created docs/CONTENT_MODEL.md documenting channel/content identity, timezone contract and MOCK/UNVERIFIED fixtures.
 - Added `0005_metric_observations.sql` (metric_observations table with value/status CHECK constraint, content/metric_definition FKs, nullable raw_api_snapshot_id provenance link, and UNIQUE constraint).
-- Added deterministic content age calculation helper and observation status/value validation helper with 12/12 unit tests.
+- Added deterministic content age calculation helper and observation status/value validation helper with 14/14 unit tests.
 - Added server-only metric observation repository (upsertMetricObservation, listMetricObservations, getMetricObservationByIdentity).
 - Added MOCK/UNVERIFIED observation fixtures for YouTube, Facebook and TikTok covering positive, zero, not_available, and permission_denied.
 - Added 16/16 PostgreSQL integration tests for Slice 5.
-- Created docs/METRIC_OBSERVATIONS.md documenting observation identity, value/status invariants, content age, provenance, and MOCK/UNVERIFIED status.
+- Created docs/METRIC_OBSERVATIONS.md documenting observation identity, value/status invariants, content age, provenance with ON DELETE RESTRICT, and MOCK/UNVERIFIED status.
+- Added `0006_normalized_metrics.sql` (normalized_metrics table with content FK, metric_definition FK, source_observation_id FK with ON DELETE RESTRICT, status/value CHECK constraint, and unique logical identity constraint).
+- Added canonical age checkpoints definition (1h, 6h, 24h, 72h, 7d, 28d) and descriptive checkpoint resolution helper.
+- Added pure identity normalization function with 17/17 unit tests.
+- Added server-only normalized metrics repository (upsertNormalizedMetric, listNormalizedMetrics, getNormalizedMetricByIdentity).
+- Added MOCK/UNVERIFIED normalized metric fixtures for YouTube, Facebook and TikTok.
+- Added 16/16 PostgreSQL integration tests for Slice 6.
+- Created docs/NORMALIZED_METRICS.md documenting normalization purpose, provenance chain, and canonical age checkpoints.
 
 ## In progress
 
-- Phase 1 Slice 6 (Normalized Metric Foundation) — not yet started.
+- Phase 1 Slice 7 (Mock Overview Dashboard Foundation) — not yet started.
 - Remaining Phase 1 slices not yet started.
 
 ## Blockers
@@ -193,29 +200,54 @@ Phase 0 — Foundation is complete.
 - [x] Slice 5 committed.
 - [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
 
+## Phase 1 Slice 6 acceptance
+
+- [x] `0001_foundation.sql` unchanged.
+- [x] `0002_metric_registry.sql` unchanged.
+- [x] `0003_raw_api_snapshots.sql` unchanged.
+- [x] `0004_channel_content_foundation.sql` unchanged.
+- [x] `0005_metric_observations.sql` unchanged.
+- [x] `0006_normalized_metrics.sql` applied successfully; idempotent rerun applied nothing.
+- [x] schema_migrations contains all six migrations.
+- [x] normalized_metrics created with content FK, metric_definition FK, and source_observation_id FK with ON DELETE RESTRICT.
+- [x] status/value invariant CHECK constraint enforced (available requires numeric_value; not_available / permission_denied requires null).
+- [x] 0 is preserved as a valid numeric normalized metric ("0", distinct from null).
+- [x] canonical age checkpoints defined in central contract (1h, 6h, 24h, 72h, 7d, 28d).
+- [x] pure identity normalization function with 17/17 unit tests.
+- [x] duplicate logical normalization prevented via unique identity key with idempotent upsert.
+- [x] multiple normalization versions and kinds coexist.
+- [x] server-only boundary (`import "server-only"`) protects the repository.
+- [x] parameterized SQL; explicit columns; no SELECT *.
+- [x] deterministic list ordering (calculated_at DESC, id ASC).
+- [x] MOCK/UNVERIFIED fixtures for YouTube, Facebook and TikTok.
+- [x] PostgreSQL integration tests 16/16 PASS.
+- [x] format, lint, typecheck, 46/46 unit tests, 64/64 integration tests and production build PASS.
+- [x] Slice 6 committed.
+- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
 ## Latest tests
 
 - PASS: `npm run format:check`.
 - PASS: `npm run lint`.
 - PASS: `npm run typecheck`.
-- PASS: `npm test` — 5 files, 29 tests (5 checksum, 6 registry, 3 session, 1 health, 14 content-age).
+- PASS: `npm test` — 6 files, 46 tests (5 checksum, 6 registry, 3 session, 1 health, 14 content-age, 17 normalize).
 - PASS: `npm run build` (Next.js 16.3.1 Turbopack, all routes compiled).
-- PASS: `npm run test:integration` — 4 files, 48 tests (4 metric loader + 10 snapshot repository + 18 content repository + 16 observation repository).
+- PASS: `npm run test:integration` — 5 files, 64 tests (4 metric loader + 10 snapshot repository + 18 content repository + 16 observation repository + 16 normalized repository).
 - PASS: `git diff --check` — LF→CRLF autocrlf notice on Windows; no trailing whitespace errors.
-- PASS: `npm run db:migrate` first run (Slice 5) — applied 0005_metric_observations.sql.
+- PASS: `npm run db:migrate` first run (Slice 6) — applied 0006_normalized_metrics.sql.
 - PASS: `npm run db:migrate` second run — idempotent, applied nothing.
-- PASS: schema verified — schema_migrations contains 0001, 0002, 0003, 0004, 0005.
-- Not run for Slice 5: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
+- PASS: schema verified — schema_migrations contains 0001, 0002, 0003, 0004, 0005, 0006.
+- Not run for Slice 6: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
 
 ## Next smallest step
 
-Phase 1 Slice 6 — Normalized Metric Foundation:
+Phase 1 Slice 7 — Mock Data Dashboard Foundation:
 
 ```
 channels
   → contents
     → metric_definitions
       → metric_observations
-        → normalized_metrics   (next)
-          → mock dashboard     (future)
+        → normalized_metrics
+          → mock dashboard     (next)
 ```
