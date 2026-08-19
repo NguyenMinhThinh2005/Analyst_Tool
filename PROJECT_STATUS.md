@@ -31,11 +31,16 @@ Phase 0 — Foundation is complete.
 - Added SHA-256 / canonical-JSON checksum implementation (sorted keys, nested, array order preserved).
 - Added server-only raw snapshot repository (insert + list; no update/delete).
 - Added mock fixtures for YouTube, Facebook and TikTok (MOCK/UNVERIFIED; no PII, token or API capability claim).
-- Added 5/5 checksum unit tests and 10/10 PostgreSQL integration tests.
+- Added `0004_channel_content_foundation.sql` (channels + contents tables with UNIQUE identity constraints and timezone-safe timestamps).
+- Added server-only channel + content repository (upsertChannel, getChannelByExternalId, upsertContent, listContents, getContentByExternalId).
+- Added MOCK/UNVERIFIED channel + content fixtures for YouTube, Facebook and TikTok.
+- Added timezone foundation tests (A–E): published_at roundtrip, equivalent offset instants, channel timezone metadata, UTC conversion, no machine-timezone dependency.
+- Added 18/18 PostgreSQL integration tests for Slice 4.
+- Created docs/CONTENT_MODEL.md documenting channel/content identity, timezone contract and MOCK/UNVERIFIED fixtures.
 
 ## In progress
 
-- Phase 1 Slice 4 (Content Metadata Foundation) — not yet started.
+- Phase 1 Slice 5 (Metric Observation Foundation) — not yet started.
 - Remaining Phase 1 slices not yet started.
 
 ## Blockers
@@ -128,6 +133,58 @@ Phase 0 — Foundation is complete.
 - PASS: schema verified — schema_migrations contains 0001, 0002, 0003.
 - Not run for Slice 3: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
 
+## Phase 1 Slice 4 acceptance
+
+- [x] `0001_foundation.sql` unchanged.
+- [x] `0002_metric_registry.sql` unchanged.
+- [x] `0003_raw_api_snapshots.sql` unchanged.
+- [x] `0004_channel_content_foundation.sql` applied successfully; idempotent rerun applied nothing.
+- [x] schema_migrations contains all four migrations.
+- [x] channels created with workspace FK, platform constraint and UNIQUE (workspace, platform, external_channel_id).
+- [x] contents created with channel FK, content_type constraint and UNIQUE (channel_id, external_content_id).
+- [x] raw API payloads NOT duplicated into contents (belong in raw_api_snapshots).
+- [x] analytics metrics NOT stored in contents (belong in metric_observations, future).
+- [x] upsertChannel is idempotent: same external identity updates metadata, does not duplicate.
+- [x] upsertContent is idempotent: same external content id does not duplicate.
+- [x] server-only boundary (`import "server-only"`) protects the repository.
+- [x] parameterized SQL; explicit columns; no SELECT *.
+- [x] channel timezone metadata preserved (IANA string).
+- [x] published_at is TIMESTAMPTZ (timezone-safe).
+- [x] timezone test A: published_at roundtrip preserves exact UTC instant.
+- [x] timezone test B: +07:00 and UTC representations of same instant compare equal after roundtrip.
+- [x] timezone test C: channel timezone metadata preserved independently of published_at.
+- [x] timezone test D: UTC conversion does not change stored instant.
+- [x] timezone test E: explicit UTC offsets used; no silent machine-timezone inference.
+- [x] MOCK/UNVERIFIED fixtures for YouTube, Facebook and TikTok (no PII, no API capability claim).
+- [x] deterministic list ordering (published_at DESC, id ASC).
+- [x] unknown content lookup returns null.
+- [x] FK integrity enforced (content with non-existent channel_id rejected).
+- [x] format, lint, typecheck, 15/15 unit tests, 32/32 integration tests and production build PASS.
+- [x] Slice 4 committed.
+- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
+## Latest tests
+
+- PASS: `npm run format:check`.
+- PASS: `npm run lint`.
+- PASS: `npm run typecheck`.
+- PASS: `npm test` — 4 files, 15 tests (5 checksum, 6 registry, 3 session, 1 health).
+- PASS: `npm run build` (Next.js 16.3.1 Turbopack, all routes compiled).
+- PASS: `npm run test:integration` — 3 files, 32 tests (4 metric loader + 10 snapshot repository + 18 content repository).
+- PASS: `git diff --check` — LF→CRLF autocrlf notice on Windows; no trailing whitespace errors.
+- PASS: `npm run db:migrate` first run (Slice 4) — applied 0004_channel_content_foundation.sql.
+- PASS: `npm run db:migrate` second run — idempotent, applied nothing.
+- PASS: schema verified — schema_migrations contains 0001, 0002, 0003, 0004.
+- Not run for Slice 4: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
+
 ## Next smallest step
 
-Add the smallest server-side slice that advances Phase 1 toward its completion — no route, UI or OAuth. Phase 1 is still in progress.
+Phase 1 Slice 5 — Metric Observation Foundation:
+
+```
+channels
+  → contents
+    → metric_observations   (next)
+      → normalized_metrics   (future)
+        → mock dashboard     (future)
+```
