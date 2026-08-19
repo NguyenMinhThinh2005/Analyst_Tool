@@ -4,9 +4,10 @@ Last updated: 2026-08-19
 
 ## Current phase
 
-**Phase 1 — Metric Registry + mock data (in progress)**
+**Phase 1 — Metric Registry + mock data (COMPLETE)**
 
 Phase 0 — Foundation is complete.
+Phase 1 — Metric Registry + mock data is complete.
 
 ## Completed
 
@@ -50,11 +51,17 @@ Phase 0 — Foundation is complete.
 - Added MOCK/UNVERIFIED normalized metric fixtures for YouTube, Facebook and TikTok.
 - Added 16/16 PostgreSQL integration tests for Slice 6.
 - Created docs/NORMALIZED_METRICS.md documenting normalization purpose, provenance chain, and canonical age checkpoints.
+- Added deterministic mock overview view-model and pure formatters (`src/lib/dashboard/mock-overview.ts`).
+- Added unit tests for mock overview formatters and view-model (12/12 PASS).
+- Added `/overview` Server Component page with platform cards, metric table, health notice, and navigation.
+- Enhanced typography, contrast, and visual readability on `/overview` (14–16px text, high-contrast badges and borders).
+- Added Playwright E2E tests with dedicated test credentials and `APP_AUTH_MODE=local` (10/10 PASS across 2 test files).
+- Created `docs/MOCK_OVERVIEW.md`.
+- Product-owner manual acceptance passed for Phase 1 Mock Overview (functional and visual readability).
 
 ## In progress
 
-- Phase 1 Slice 7 (Mock Overview Dashboard Foundation) — not yet started.
-- Remaining Phase 1 slices not yet started.
+- None. Phase 1 is complete.
 
 ## Blockers
 
@@ -222,32 +229,37 @@ Phase 0 — Foundation is complete.
 - [x] MOCK/UNVERIFIED fixtures for YouTube, Facebook and TikTok.
 - [x] PostgreSQL integration tests 16/16 PASS.
 - [x] format, lint, typecheck, 46/46 unit tests, 64/64 integration tests and production build PASS.
-- [x] Slice 6 committed.
-- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
+## Phase 1 Slice 7 acceptance
+
+- [x] No database migration added for Slice 7 (0001–0006 unchanged).
+- [x] Pure deterministic mock overview view-model created (`src/lib/dashboard/mock-overview.ts`).
+- [x] No `Date.now()` or `Math.random()` used in dashboard mock data or formatters.
+- [x] DNA metric value semantics preserved: available "0" renders as 0, not_available renders as "Not available", permission_denied renders as "Permission denied".
+- [x] Explicit channel timezone preserved and rendered alongside UTC instant.
+- [x] Numeric strings formatted safely without lossy `Number()` cast.
+- [x] Clear `MOCK / UNVERIFIED` badge and warning banner visible.
+- [x] Platform cards for YouTube, Facebook, and TikTok display "Not connected / Mock data".
+- [x] Navigation between root Home and `/overview` functioning.
+- [x] Server Component used without unnecessary client components or client-side fetch.
+- [x] Unit tests 12/12 PASS for mock overview.
+- [x] Playwright E2E tests 10/10 PASS (with APP_AUTH_MODE=local and dedicated test credentials).
+- [x] format, lint, typecheck, 58/58 unit tests, 64/64 integration tests, 10/10 E2E tests, and production build PASS.
+- [x] Product-owner visual retest acceptance (PASS — 2026-08-19).
+- [x] Phase 1 complete (2026-08-19).
 
 ## Latest tests
 
 - PASS: `npm run format:check`.
 - PASS: `npm run lint`.
 - PASS: `npm run typecheck`.
-- PASS: `npm test` — 6 files, 46 tests (5 checksum, 6 registry, 3 session, 1 health, 14 content-age, 17 normalize).
+- PASS: `npm test` — 7 files, 58 tests (5 checksum, 6 registry, 3 session, 1 health, 14 content-age, 17 normalize, 12 mock-overview).
 - PASS: `npm run build` (Next.js 16.3.1 Turbopack, all routes compiled).
 - PASS: `npm run test:integration` — 5 files, 64 tests (4 metric loader + 10 snapshot repository + 18 content repository + 16 observation repository + 16 normalized repository).
+- PASS: `npm run test:e2e` — 2 files, 10 tests (3 foundation + 7 mock overview/auth).
 - PASS: `git diff --check` — LF→CRLF autocrlf notice on Windows; no trailing whitespace errors.
-- PASS: `npm run db:migrate` first run (Slice 6) — applied 0006_normalized_metrics.sql.
-- PASS: `npm run db:migrate` second run — idempotent, applied nothing.
-- PASS: schema verified — schema_migrations contains 0001, 0002, 0003, 0004, 0005, 0006.
-- Not run for Slice 6: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
+- Schema verified — schema_migrations contains 0001, 0002, 0003, 0004, 0005, 0006.
 
-## Next smallest step
+## Next phase
 
-Phase 1 Slice 7 — Mock Data Dashboard Foundation:
-
-```
-channels
-  → contents
-    → metric_definitions
-      → metric_observations
-        → normalized_metrics
-          → mock dashboard     (next)
-```
+Phase 2 — YouTube Vertical Slice (awaiting product owner initiation). No Phase 2 work has been started.

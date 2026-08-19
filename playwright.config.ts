@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { TEST_AUTH } from "./e2e/auth-helper";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -8,7 +9,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:3001",
     trace: "on-first-retry",
   },
   projects: [
@@ -18,12 +19,15 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:3000/api/health",
-    reuseExistingServer: !process.env.CI,
+    command: "next start -p 3001",
+    url: "http://127.0.0.1:3001/api/health",
+    reuseExistingServer: false,
     env: {
       ...process.env,
-      APP_AUTH_MODE: "disabled",
+      APP_AUTH_MODE: "local",
+      APP_ADMIN_USERNAME: TEST_AUTH.username,
+      APP_ADMIN_PASSWORD: TEST_AUTH.password,
+      APP_SESSION_SECRET: TEST_AUTH.sessionSecret,
     },
   },
 });

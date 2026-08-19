@@ -30,6 +30,15 @@ export default function Home() {
             </li>
           ))}
         </ul>
+
+        <div className="mt-8 border-t border-[var(--border)] pt-6">
+          <a
+            href="/overview"
+            className="inline-flex items-center rounded-lg bg-[var(--foreground)] px-4 py-2.5 text-sm font-medium text-[var(--background)] hover:opacity-90"
+          >
+            Go to Mock Overview Dashboard &rarr;
+          </a>
+        </div>
       </div>
     </main>
   );
