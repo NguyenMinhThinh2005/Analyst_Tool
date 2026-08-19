@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-08-18
+Last updated: 2026-08-19
 
 ## Current phase
 
@@ -27,10 +27,16 @@ Phase 0 — Foundation is complete.
 - Added null-safe metric observation handling and focused registry tests.
 - Added a server-only PostgreSQL loader for persisted metric definitions with parameterized filtering and lookup.
 - Added a focused read-only PostgreSQL integration suite for loader ordering, filtering, lookup and metadata semantics.
+- Added `0003_raw_api_snapshots.sql` (append-only raw snapshot table with JSONB payload, SHA-256 checksum, platform, source operation, external resource ID and timezone-safe timestamps).
+- Added SHA-256 / canonical-JSON checksum implementation (sorted keys, nested, array order preserved).
+- Added server-only raw snapshot repository (insert + list; no update/delete).
+- Added mock fixtures for YouTube, Facebook and TikTok (MOCK/UNVERIFIED; no PII, token or API capability claim).
+- Added 5/5 checksum unit tests and 10/10 PostgreSQL integration tests.
 
 ## In progress
 
-- Continue Phase 1 with the next small registry/data foundation slice; no route, UI or real platform integration has started.
+- Phase 1 Slice 4 (Content Metadata Foundation) — not yet started.
+- Remaining Phase 1 slices not yet started.
 
 ## Blockers
 
@@ -81,30 +87,47 @@ Phase 0 — Foundation is complete.
 - [x] no migration, route, UI, cache, ORM or external API added.
 - [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
 
+## Phase 1 Slice 3 acceptance
+
+- [x] `0001_foundation.sql` unchanged.
+- [x] `0002_metric_registry.sql` unchanged.
+- [x] `0003_raw_api_snapshots.sql` applied successfully; idempotent rerun applied nothing.
+- [x] schema_migrations contains all three migrations.
+- [x] append-only repository: no UPDATE or DELETE production operations exposed.
+- [x] server-only boundary (`import "server-only"`) protects the repository.
+- [x] parameterized SQL; explicit columns; no SELECT *.
+- [x] SHA-256 checksum over canonical JSON (sorted object keys, nested, array order preserved).
+- [x] mock fixtures for YouTube, Facebook and TikTok labeled MOCK_UNVERIFIED; no PII, token or capability claim.
+- [x] same resource can have multiple historical snapshots; no UNIQUE constraint blocks history.
+- [x] list ordering deterministic (fetched_at, created_at, id).
+- [x] unit tests 5/5 PASS (key ordering, nested key ordering, scalar change, array order, deterministic repeat).
+- [x] PostgreSQL integration tests 10/10 PASS.
+- [x] format, lint, typecheck, production build PASS.
+- [x] Slice 3 committed.
+- [ ] Phase 1 complete; remaining slices are intentionally not implemented yet.
+
+## Security note — Slice 3 closeout
+
+- Local development credential accidentally appeared in agent command output during Slice 3 session.
+- All three local development credentials rotated (POSTGRES_PASSWORD, APP_ADMIN_PASSWORD, APP_SESSION_SECRET).
+- Local PostgreSQL volume recreated; schema restored via migrations.
+- No credential committed to the repository.
+- No production data involved; database contained only migrations and mock fixture rows.
+
 ## Latest tests
 
 - PASS: `npm run format:check`.
 - PASS: `npm run lint`.
 - PASS: `npm run typecheck`.
-- PASS: `npm test` — 2 files, 4 tests, including valid, expired and tampered sessions.
-- PASS: `npm run build`.
-- PASS: `npm run test:e2e` — 2 Playwright Chromium tests.
-- PASS: `docker compose config --quiet`.
-- PASS: PostgreSQL 18 container healthcheck.
-- PASS: first migration applied `0001_foundation.sql`; second run applied nothing.
-- PASS: schema verification found `schema_migrations` and `workspaces`.
-- PASS: product-owner manual acceptance for redirect, credential rejection/acceptance, session persistence, health response and foundation UI.
-- PASS: clean/incognito browser showed no hydration warning; the earlier warning was browser-extension noise.
-- PASS: `0002_metric_registry.sql` first run; idempotent second run applied nothing.
-- PASS: database contains three rows explicitly sourced as `mock_fixture`.
-- PASS: Phase 1 registry tests — 3 files, 10 tests total.
-- PASS: Phase 1 format, lint, typecheck and production build.
-- Not run for Phase 1: E2E, because this slice changes no route, UI, proxy or E2E configuration; the Phase 0 baseline E2E passed 2/2 immediately before its commit.
-- PASS: Phase 1 Slice 2 PostgreSQL integration tests — 1 file, 4 tests.
-- PASS: Slice 2 format, lint, typecheck, 10/10 unit tests and production build.
-- Not run for Slice 2: E2E, because the loader is server-only library code and no route, UI, proxy or runtime entry point changed.
-- Note: Vitest still reports its known CommonJS/ESM config-loader warning; tests pass and module architecture was intentionally unchanged.
+- PASS: `npm test` — 4 files, 15 tests (5 checksum, 6 registry, 3 session, 1 health).
+- PASS: `npm run build` (Next.js 16.3.1 Turbopack, all routes compiled).
+- PASS: `npm run test:integration` — 2 files, 14 tests (4 metric loader + 10 snapshot repository).
+- PASS: `git diff --check` — LF→CRLF autocrlf notice on Windows; no trailing whitespace errors.
+- PASS: `npm run db:migrate` first run (post-rotation) — applied 0001, 0002, 0003.
+- PASS: `npm run db:migrate` second run — idempotent, applied nothing.
+- PASS: schema verified — schema_migrations contains 0001, 0002, 0003.
+- Not run for Slice 3: E2E, because this slice adds server-only library code and no route, UI, proxy or runtime entry point changed.
 
 ## Next smallest step
 
-Add a small server-side Metric Registry service that composes the PostgreSQL loader with the deterministic registry API. Do not add a route/UI or begin OAuth.
+Add the smallest server-side slice that advances Phase 1 toward its completion — no route, UI or OAuth. Phase 1 is still in progress.
